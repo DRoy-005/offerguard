@@ -61,10 +61,14 @@ src/style.css       Design
 ```
 
 ## Limitations
-- Rule-based, not a trained machine learning model
+- Main score is rule-based; the model is only a second opinion, trained on English job postings and not tested on chat messages
 - Can miss scams or flag genuine messages
 - A low score does not mean an offer is safe
 
 ## Future scope
-- Train a classifier on a labelled dataset of job postings
+- Improve model precision and test it on short messages
 - Add support for more Indian languages
+
+
+## Trained model
+A Naive Bayes classifier trained on the EMSCAD job postings dataset (`scripts/train.ts`). On 3,199 held-out postings: 81% recall, 43% precision, F1 0.56. More than half of the postings it flagged were genuine, so it never changes the rule score.

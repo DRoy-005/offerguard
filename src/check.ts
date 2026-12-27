@@ -1,8 +1,46 @@
 import { analyze, type Result } from "./analyzer";
+import {
+  analyzeMultilingual,
+  stripMultilingualSafetyWarnings,
+  type LanguagePattern,
+  type SignalCategory,
+} from "./multilingual";
+
+export type { LanguagePattern } from "./multilingual";
+
+export interface CheckHit {
+  text: string;
+  reason: string;
+  language: LanguagePattern;
+}
 
 export interface CheckResult extends Result {
+  hits: CheckHit[];
+  languages: LanguagePattern[];
   nextStep: string;
 }
+
+const LANGUAGE_ORDER: LanguagePattern[] = [
+  "English",
+  "Hindi",
+  "Hinglish",
+  "Bengali",
+  "Banglish",
+];
+
+const ENGLISH_RULE_META: Record<string, { category: SignalCategory | null; weight: number }> = {
+  "Asks you to pay. Genuine employers do not charge candidates.": { category: "payment", weight: 45 },
+  "Asks for money.": { category: "payment", weight: 45 },
+  "Asks for sensitive personal or bank information.": { category: "sensitive", weight: 30 },
+  "Uses a free email address instead of a company domain.": { category: null, weight: 20 },
+  "Offers selection without a real hiring process.": { category: "no_interview", weight: 20 },
+  "Pressures you to act quickly.": { category: "urgency", weight: 15 },
+  "Promises unusually easy money.": { category: "easy_money", weight: 20 },
+  "Uses a shortened or chat link that hides where it leads.": { category: null, weight: 20 },
+  "Looks like an easy-money task offer.": { category: "easy_money", weight: 30 },
+  "Moves you to a chat app or link. Check where it really goes.": { category: null, weight: 15 },
+  "Uses bait wording common in scam messages.": { category: null, weight: 15 },
+};
 
 export const nextSteps: Record<Result["level"], string> = {
   Low: "No major red flags found. Still verify the sender on the company's official website before sharing personal details.",
@@ -22,7 +60,7 @@ const FEE_TERM =
   "(?:(?:registration|security|processing|training|verification|joining|application|enrol?ment|course|kit|laptop|certificate|refundable)\\s+(?:fees?|deposits?|charges?|amount)|(?:fees?|deposits?|charges?|money|payments?))";
 const SAFETY_TARGET = `(?:${SENSITIVE_TERM}|${FEE_TERM})`;
 const SAFETY_LIST_TAIL = `(?:,\\s*(?:(?:or|and)\\s+)?(?:your\\s+|any\\s+|a\\s+)?${SAFETY_TARGET})*`;
-const CLAUSE_END = "(?=[.!?;,\\n]|\\b(?:but|however)\\b|$)";
+const CLAUSE_END = "(?=[.!?;,\\n।॥]|\\b(?:but|however)\\b|$)";
 
 const safetyWarningPatterns: RegExp[] = [
   new RegExp(
@@ -94,7 +132,7 @@ export function stripSafetyWarnings(message: string): string {
   for (const pattern of safetyWarningPatterns) {
     cleaned = cleaned.replace(pattern, " ");
   }
-  return cleaned;
+  return stripMultilingualSafetyWarnings(cleaned);
 }
 
 function extractHost(candidate: string): string | null {
@@ -106,11 +144,69 @@ function extractHost(candidate: string): string | null {
   }
 }
 
+export function formatWarning(result: CheckResult): string {
+  const lines: string[] = [
+    `OfferGuard Warning: ${result.level} risk (${result.score}/100)`,
+  ];
+
+  if (result.languages.length > 0) {
+    lines.push(`Language patterns matched: ${result.languages.join(", ")}`);
+  }
+
+  const uniqueReasons = [...new Set(result.hits.map((hit) => hit.reason))];
+  if (uniqueReasons.length > 0) {
+    lines.push("Reasons:");
+    for (const reason of uniqueReasons) {
+      lines.push(`- ${reason}`);
+    }
+  } else {
+    lines.push("Reasons: No major scam warning signs detected.");
+  }
+
+  lines.push(`Next step: ${result.nextStep}`);
+  return lines.join("\n");
+}
+
+function spansOverlap(aStart: number, aEnd: number, bStart: number, bEnd: number): boolean {
+  return aStart < bEnd && bStart < aEnd;
+}
+
 export function check(message: string): CheckResult {
   const cleaned = stripSafetyWarnings(message);
   const base = analyze(cleaned);
-  const hits: Result["hits"] = [...base.hits];
-  let score = base.score;
+  const multiHits = analyzeMultilingual(cleaned);
+  const hits: CheckHit[] = [];
+  let score = 0;
+
+  for (const hit of base.hits) {
+    const meta = ENGLISH_RULE_META[hit.reason];
+    const start = cleaned.indexOf(hit.text);
+    const end = start >= 0 ? start + hit.text.length : -1;
+
+    const overlappingMulti =
+      meta?.category && start >= 0
+        ? multiHits.find(
+            (multi) =>
+              multi.category === meta.category &&
+              spansOverlap(start, end, multi.start, multi.end),
+          )
+        : undefined;
+
+    if (overlappingMulti) {
+      if (meta && meta.weight > overlappingMulti.weight) {
+        overlappingMulti.weight = meta.weight;
+      }
+      continue;
+    }
+
+    score += meta ? meta.weight : 0;
+    hits.push({ text: hit.text, reason: hit.reason, language: "English" });
+  }
+
+  for (const multi of multiHits) {
+    score += multi.weight;
+    hits.push({ text: multi.text, reason: multi.reason, language: multi.language });
+  }
 
   const candidates = (cleaned.match(LINK_CANDIDATE) ?? []).map((raw) =>
     raw.replace(/[.,;:!?)]+$/, ""),
@@ -123,10 +219,13 @@ export function check(message: string): CheckResult {
     });
     if (!matched) continue;
     score += rule.weight;
-    hits.push({ text: matched, reason: rule.reason });
+    hits.push({ text: matched, reason: rule.reason, language: "English" });
   }
+
+  const matchedLanguages = new Set<LanguagePattern>(hits.map((hit) => hit.language));
+  const languages = LANGUAGE_ORDER.filter((lang) => matchedLanguages.has(lang));
 
   score = Math.min(score, 100);
   const level: Result["level"] = score >= 60 ? "High" : score >= 30 ? "Medium" : "Low";
-  return { score, level, hits, nextStep: nextSteps[level] };
+  return { score, level, hits, languages, nextStep: nextSteps[level] };
 }

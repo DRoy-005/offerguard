@@ -136,15 +136,62 @@ textarea:focus-visible {
     border-bottom: 1px solid #dbe4f0;
 }
 
-mark {
-    display: table;
+.hit-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
     margin-bottom: .3rem;
+}
+
+mark {
+    display: inline-block;
     padding: .1rem .4rem;
     border-radius: 4px;
     background: var(--wash);
     color: var(--tone);
     font-weight: 600;
     overflow-wrap: anywhere;
+}
+
+.copy-row {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin: 0 0 .75rem;
+}
+
+#copy-warning {
+    margin: 0;
+}
+
+.copy-status {
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--tone);
+}
+
+.patterns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+}
+
+.lang-chip,
+.lang-tag {
+    display: inline-block;
+    padding: .1rem .5rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 600;
+    background: var(--sky);
+    color: var(--navy);
+}
+
+.lang-tag {
+    margin-right: .35rem;
+    vertical-align: middle;
 }
 
 footer {

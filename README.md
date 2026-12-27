@@ -16,6 +16,16 @@ Students receive fake offers that ask for money or personal details, and they ca
 ## How it works
 The rules in `src/analyzer.ts` look for signs such as payment requests, requests for personal details and pressure to act fast. Each match adds points, up to 100. A score of 30 or more is Medium, and 60 or more is High.
 
+`src/check.ts` wraps `analyze()` with extra checks before showing the result:
+- **Safety warning filtering:** removes warnings like "never share your OTP" or "we will never ask you to pay" before scoring, while keeping any scam demand that follows "but" in the same sentence.
+- **Suspicious link detection:** flags raw IP addresses, punycode (`xn--`) domains, company lookalike domains with added words (such as `amazon-careers`), and `.xyz`, `.top`, `.click`, or `.buzz` domains.
+- **Risk levels and score cap:** caps scores at `100` (`30+` is Medium, `60+` is High) and returns a recommended next step for each level (for High risk, advising not to reply or pay and to call `1930` or report at `cybercrime.gov.in` if money was lost).
+
+## Test
+```bash
+npm test
+```
+
 ## Tech stack
 TypeScript, Vite, HTML, CSS, deployed on Render
 
@@ -33,7 +43,9 @@ npm run dev
 ```text
 index.html        Page layout
 src/main.ts       Buttons and results
+src/check.ts      Safety filtering, link checks, next steps
 src/analyzer.ts   Detection rules and scoring
+src/check.test.ts Unit tests
 src/style.css     Design
 ```
 

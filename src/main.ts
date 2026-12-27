@@ -1,4 +1,4 @@
-import { analyze } from "./analyzer";
+import { check as analyzeMessage } from "./check";
 import "./style.css";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -19,10 +19,13 @@ function check(): void {
     return el;
   };
   if (!input.value.trim()) { add("p", "Paste a message first."); return; }
-  const { score, level, hits } = analyze(input.value);
+  const { score, level, hits, nextStep } = analyzeMessage(input.value);
   output.dataset.level = level;
   add("h2", `${level} risk: ${score}/100`);
-  if (!hits.length) add("p", "No known red flags found. Still verify the sender on the company's official website.");
+  const stepEl = add("p", ` ${nextStep}`);
+  const label = document.createElement("strong");
+  label.textContent = "Next step:";
+  stepEl.prepend(label);
   for (const hit of hits) {
     const p = add("p", ` ${hit.reason}`);
     const mark = document.createElement("mark");

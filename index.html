@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OfferGuard</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <header>
+    <h1>OfferGuard</h1>
+    <p>Got an offer that sounds too good? Check it before you reply or pay.</p>
+  </header>
+  <main>
+    <div class="letter">
+      <label for="message">Offer message</label>
+      <textarea id="message" placeholder="Paste the email, SMS or chat message here"></textarea>
+      <button id="check">Check message</button>
+      <button id="fake">Try a fake offer</button>
+      <button id="real">Try a genuine offer</button>
+    </div>
+    <section id="result" aria-live="polite"></section>
+  </main>
+  <footer>A risk indicator, not proof. Your message stays in your browser.</footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>

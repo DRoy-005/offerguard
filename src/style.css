@@ -1,0 +1,155 @@
+:root {
+    --navy: #10243f;
+    --sky: #e6eef8;
+    --white: #fff;
+    --blue: #2457d6;
+    --tone: #15803d;
+    --wash: #e8f6ec;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--sky);
+    color: var(--navy);
+    font: 1rem/1.55 "Bricolage Grotesque", system-ui, sans-serif;
+}
+
+header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 2.5rem max(1.25rem, calc(50% - 34rem)) 6rem;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 7vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1;
+}
+
+header p {
+    margin: .75rem 0 0;
+    font-size: 1.2rem;
+}
+
+main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1.5rem;
+    max-width: 70rem;
+    margin: -3.5rem auto 0;
+    padding: 0 1.25rem;
+    align-items: start;
+}
+
+.letter,
+#result {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: 0 12px 32px #10243f22;
+}
+
+label {
+    font-weight: 600;
+}
+
+textarea {
+    width: 100%;
+    min-height: 15rem;
+    margin: .5rem 0;
+    padding: 1rem;
+    font: inherit;
+    color: inherit;
+    background: var(--white);
+    border: 1.5px solid #b8c7dc;
+    border-radius: 8px;
+    resize: vertical;
+}
+
+button {
+    font: inherit;
+    font-weight: 600;
+    padding: .65rem 1rem;
+    margin: .25rem .25rem 0 0;
+    border: 1.5px solid var(--blue);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--blue);
+    cursor: pointer;
+}
+
+#check {
+    display: block;
+    width: 100%;
+    background: var(--blue);
+    color: var(--white);
+}
+
+button:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 2px;
+}
+
+#result {
+    border-top: 10px solid var(--tone);
+}
+
+#result:empty::before {
+    content: "Your risk report will appear here.";
+    display: block;
+    padding: 5rem 0;
+    text-align: center;
+    color: #52647e;
+}
+
+#result[data-level="Medium"] {
+    --tone: #b45309;
+    --wash: #fdf1dc;
+}
+
+#result[data-level="High"] {
+    --tone: #c01c1c;
+    --wash: #fde8e8;
+}
+
+#result h2 {
+    margin: 0 0 1rem;
+    padding: 1rem;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--tone);
+    background: var(--wash);
+    border-radius: 8px;
+}
+
+#result p {
+    margin: 0;
+    padding: .8rem 0;
+    border-bottom: 1px solid #dbe4f0;
+}
+
+mark {
+    display: table;
+    margin-bottom: .3rem;
+    padding: .1rem .4rem;
+    border-radius: 4px;
+    background: var(--wash);
+    color: var(--tone);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #52647e;
+    font-size: .9rem;
+}

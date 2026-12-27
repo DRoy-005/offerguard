@@ -1,3 +1,4 @@
+import { normalize } from "./normalize";
 import { analyze, type Result } from "./analyzer";
 import {
   analyzeMultilingual,
@@ -172,7 +173,7 @@ function spansOverlap(aStart: number, aEnd: number, bStart: number, bEnd: number
 }
 
 export function check(message: string): CheckResult {
-  const cleaned = stripSafetyWarnings(message);
+  const cleaned = stripSafetyWarnings(normalize(message));
   const base = analyze(cleaned);
   const multiHits = analyzeMultilingual(cleaned);
   const hits: CheckHit[] = [];

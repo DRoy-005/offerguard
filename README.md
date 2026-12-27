@@ -72,3 +72,6 @@ src/style.css       Design
 
 ## Trained model
 A Naive Bayes classifier trained on the EMSCAD job postings dataset (`scripts/train.ts`). On 3,199 held-out postings: 81% recall, 43% precision, F1 0.56. More than half of the postings it flagged were genuine, so it never changes the rule score.
+
+## Disguised wording
+Spaced or dotted letters, zero-width spaces and some zero-for-o swaps are normalised before checking.

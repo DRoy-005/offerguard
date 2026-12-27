@@ -1,3 +1,4 @@
+import { modelOpinion } from "./model";
 import { check as analyzeMessage, formatWarning } from "./check";
 import "./style.css";
 
@@ -53,7 +54,7 @@ function check(): void {
   const result = analyzeMessage(input.value);
   const { score, level, hits, languages, nextStep } = result;
   output.dataset.level = level;
-  add("h2", `${level} risk: ${score}/100`);
+  add("h2", score === 0 ? "No known warning signs" : `${level} risk: ${score}/100`);
 
   const copyRow = document.createElement("div");
   copyRow.className = "copy-row";
@@ -90,7 +91,7 @@ function check(): void {
   const stepEl = add("p", ` ${nextStep}`);
   const label = document.createElement("strong");
   label.textContent = "Next step:";
-  stepEl.prepend(label);
+  stepEl.prepend(label); const opinion = add("p", "Model: checking..."); modelOpinion(input.value).then((t) => { opinion.textContent = `Model second opinion: ${t}`; });
   for (const hit of hits) {
     const p = add("p", hit.reason);
     const head = document.createElement("div");

@@ -10,6 +10,9 @@ Students receive fake offers that ask for money or personal details, and they ca
 ## What it does
 - Gives a risk score from 0 to 100 (Low, Medium or High)
 - Highlights suspicious words and explains each warning
+- Filters out safety warnings (like "never share your OTP" or "we will never ask you to pay") while still flagging scam demands that follow "but" in the same sentence
+- Flags suspicious links: raw IP addresses, punycode (`xn--`) domains, company lookalike domains with added words (such as `amazon-careers`), and `.xyz`, `.top`, `.click`, or `.buzz` domains
+- Suggests a next step for each risk level (for High risk: do not reply or pay; if money was lost, call `1930` or report at `cybercrime.gov.in`)
 - Includes a fake and a genuine sample for quick testing
 - Analyses messages in your browser without sending them to a server
 
@@ -36,6 +39,7 @@ Requires Node.js 20 or higher.
 git clone https://github.com/DRoy-005/offerguard.git
 cd offerguard
 npm install
+npm test
 npm run dev
 ```
 
@@ -57,5 +61,4 @@ src/style.css     Design
 
 ## Future scope
 - Train a classifier on a labelled dataset of job postings
-- Check links and sender domains
 - Support Hindi and Bengali
